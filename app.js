@@ -7,16 +7,24 @@
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December"
   ];
+  var DOW_LETTERS = ["S", "M", "T", "W", "T", "F", "S"];
+  var WEEKDAY_NAMES = [
+    "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
+  ];
 
   // --- State ---------------------------------------------------------------
   var today = new Date();
   var viewYear = today.getFullYear();
   var viewMonth = today.getMonth(); // 0-11
+  var showWeekends = true;
   var events = loadEvents();
 
   // --- DOM refs ------------------------------------------------------------
   var grid = document.getElementById("grid");
   var monthLabel = document.getElementById("monthLabel");
+  var miniLabel = document.getElementById("miniLabel");
+  var miniGrid = document.getElementById("miniGrid");
+  var sidebar = document.getElementById("sidebar");
   var modal = document.getElementById("modal");
   var modalTitle = document.getElementById("modalTitle");
   var form = document.getElementById("eventForm");
@@ -56,6 +64,18 @@
     return year + "-" + pad(month0 + 1) + "-" + pad(day);
   }
 
+  // First cell of the month grid: the Sunday on/before the 1st.
+  function startOfCalendar(year, month0) {
+    var first = new Date(year, month0, 1);
+    var d = new Date(first);
+    d.setDate(1 - first.getDay());
+    return d;
+  }
+
+  function isToday(y, m, day) {
+    return day === today.getDate() && m === today.getMonth() && y === today.getFullYear();
+  }
+
   function eventsForDay(key) {
     return events
       .filter(function (ev) { return ev.date === key; })
@@ -68,55 +88,50 @@
       });
   }
 
-  // --- Rendering -----------------------------------------------------------
+  // --- Rendering: main grid ------------------------------------------------
   function renderCalendar() {
     monthLabel.textContent = MONTH_NAMES[viewMonth] + " " + viewYear;
     grid.innerHTML = "";
 
-    var firstWeekday = new Date(viewYear, viewMonth, 1).getDay(); // 0=Sun
-    var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-
-    // Leading blanks so day 1 lands under its weekday.
-    for (var b = 0; b < firstWeekday; b++) {
-      var blank = document.createElement("div");
-      blank.className = "cell cell--blank";
-      grid.appendChild(blank);
-    }
-
-    for (var d = 1; d <= daysInMonth; d++) {
+    var start = startOfCalendar(viewYear, viewMonth);
+    for (var i = 0; i < 42; i++) {
+      var d = new Date(start);
+      d.setDate(start.getDate() + i);
+      if (!showWeekends && (d.getDay() === 0 || d.getDay() === 6)) continue;
       grid.appendChild(buildDayCell(d));
     }
+
+    renderMini();
   }
 
-  function buildDayCell(day) {
-    var key = dateKey(viewYear, viewMonth, day);
+  function buildDayCell(d) {
+    var y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
+    var key = dateKey(y, m, day);
+
+    var dayEvents = eventsForDay(key);
+
     var cell = document.createElement("div");
     cell.className = "cell";
-    cell.setAttribute("role", "gridcell");
+    cell.setAttribute("role", "listitem");
+    cell.setAttribute("aria-label",
+      WEEKDAY_NAMES[d.getDay()] + ", " + MONTH_NAMES[m] + " " + day + " " + y +
+      (isToday(y, m, day) ? " (today)" : "") + ", " +
+      (dayEvents.length === 0 ? "no events" :
+        dayEvents.length === 1 ? "1 event" : dayEvents.length + " events"));
+    if (m !== viewMonth) cell.classList.add("cell--other");
 
-    if (
-      day === today.getDate() &&
-      viewMonth === today.getMonth() &&
-      viewYear === today.getFullYear()
-    ) {
-      cell.classList.add("cell--today");
-    }
-
-    var num = document.createElement("span");
+    var num = document.createElement("div");
     num.className = "cell__num";
+    if (isToday(y, m, day)) num.classList.add("cell__num--today");
     num.textContent = day;
     cell.appendChild(num);
 
     var list = document.createElement("div");
     list.className = "cell__events";
-    eventsForDay(key).forEach(function (ev) {
-      list.appendChild(buildChip(ev));
-    });
+    dayEvents.forEach(function (ev) { list.appendChild(buildChip(ev)); });
     cell.appendChild(list);
 
-    // Click empty space in the cell -> add a new event on that day.
     cell.addEventListener("click", function () { openModal(null, key); });
-
     return cell;
   }
 
@@ -127,12 +142,21 @@
     chip.title = ev.title + (ev.notes ? "\n" + ev.notes : "");
 
     if (ev.time) {
-      var t = document.createElement("span");
-      t.className = "event-chip__time";
-      t.textContent = ev.time;
-      chip.appendChild(t);
+      // Timed event: colored dot + time + title (transparent, Google style).
+      chip.classList.add("event-chip--timed");
+      var dot = document.createElement("span");
+      dot.className = "event-chip__dot";
+      chip.appendChild(dot);
+      var time = document.createElement("span");
+      time.className = "event-chip__time";
+      time.textContent = ev.time;
+      chip.appendChild(time);
     }
-    chip.appendChild(document.createTextNode(ev.title));
+
+    var label = document.createElement("span");
+    label.className = "event-chip__label";
+    label.textContent = ev.title;
+    chip.appendChild(label);
 
     chip.addEventListener("click", function (e) {
       e.stopPropagation(); // don't trigger the cell's "add" handler
@@ -141,8 +165,42 @@
     return chip;
   }
 
+  // --- Rendering: sidebar mini calendar ------------------------------------
+  function renderMini() {
+    miniLabel.textContent = MONTH_NAMES[viewMonth] + " " + viewYear;
+    miniGrid.innerHTML = "";
+
+    DOW_LETTERS.forEach(function (letter) {
+      var el = document.createElement("div");
+      el.className = "mini__dow";
+      el.textContent = letter;
+      miniGrid.appendChild(el);
+    });
+
+    var start = startOfCalendar(viewYear, viewMonth);
+    for (var i = 0; i < 42; i++) {
+      var d = new Date(start);
+      d.setDate(start.getDate() + i);
+      var y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mini__day";
+      if (m !== viewMonth) btn.classList.add("mini__day--other");
+      if (isToday(y, m, day)) btn.classList.add("mini__day--today");
+      btn.textContent = day;
+      (function (ky) {
+        btn.addEventListener("click", function () { openModal(null, ky); });
+      })(dateKey(y, m, day));
+      miniGrid.appendChild(btn);
+    }
+  }
+
   // --- Modal ---------------------------------------------------------------
+  var lastFocused = null;
+
   function openModal(ev, dateForNew) {
+    lastFocused = document.activeElement;
     clearErrors();
     if (ev) {
       modalTitle.textContent = "Edit event";
@@ -165,6 +223,7 @@
 
   function closeModal() {
     modal.hidden = true;
+    if (lastFocused && typeof lastFocused.focus === "function") lastFocused.focus();
   }
 
   function setError(fieldId, message) {
@@ -210,7 +269,6 @@
   }
 
   function isValidDate(str) {
-    // Expect YYYY-MM-DD and a real calendar date.
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
     if (!m) return false;
     var y = +m[1], mo = +m[2], da = +m[3];
@@ -276,11 +334,75 @@
     renderCalendar();
   }
 
+  // --- View dropdown -------------------------------------------------------
+  var viewBtn = document.getElementById("viewBtn");
+  var viewMenu = document.getElementById("viewMenu");
+  var toast = document.getElementById("toast");
+  var toastTimer;
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.hidden = true; }, 2200);
+  }
+
+  function openMenu() {
+    viewMenu.hidden = false;
+    viewBtn.setAttribute("aria-expanded", "true");
+  }
+  function closeMenu() {
+    viewMenu.hidden = true;
+    viewBtn.setAttribute("aria-expanded", "false");
+  }
+
+  viewBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (viewMenu.hidden) openMenu(); else closeMenu();
+  });
+
+  // View options: only Month has a real grid; others show a toast.
+  Array.prototype.forEach.call(viewMenu.querySelectorAll(".menu__item"), function (item) {
+    item.addEventListener("click", function () {
+      var view = item.getAttribute("data-view");
+      closeMenu();
+      if (view === "Month") return;
+      showToast(view + " view isn't built yet — showing Month.");
+    });
+  });
+
+  // "Show weekends" toggle actually changes the layout.
+  document.getElementById("chkWeekends").addEventListener("change", function (e) {
+    showWeekends = e.target.checked;
+    document.body.classList.toggle("no-weekends", !showWeekends);
+    renderCalendar();
+  });
+
+  // Decorative toggles (no declined/completed concept in this app).
+  ["chkDeclined", "chkCompleted"].forEach(function (id) {
+    document.getElementById(id).addEventListener("change", function (e) {
+      showToast((e.target.checked ? "Showing " : "Hiding ") +
+        (id === "chkDeclined" ? "declined events" : "completed tasks") + " (demo only).");
+    });
+  });
+
+  // Close the menu when clicking elsewhere.
+  document.addEventListener("click", function (e) {
+    if (!viewMenu.hidden && !viewMenu.contains(e.target) && e.target !== viewBtn) {
+      closeMenu();
+    }
+  });
+
   // --- Wire up events ------------------------------------------------------
   document.getElementById("prevBtn").addEventListener("click", function () { goMonth(-1); });
   document.getElementById("nextBtn").addEventListener("click", function () { goMonth(1); });
+  document.getElementById("miniPrev").addEventListener("click", function () { goMonth(-1); });
+  document.getElementById("miniNext").addEventListener("click", function () { goMonth(1); });
   document.getElementById("todayBtn").addEventListener("click", goToday);
   document.getElementById("addBtn").addEventListener("click", function () { openModal(null, null); });
+  document.getElementById("menuBtn").addEventListener("click", function () {
+    sidebar.classList.toggle("is-hidden");
+  });
 
   form.addEventListener("submit", handleSubmit);
   deleteBtn.addEventListener("click", handleDelete);
@@ -292,7 +414,9 @@
 
   // Close on Escape.
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !modal.hidden) closeModal();
+    if (e.key !== "Escape") return;
+    if (!modal.hidden) closeModal();
+    if (!viewMenu.hidden) closeMenu();
   });
 
   // --- Go ------------------------------------------------------------------

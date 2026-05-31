@@ -7,31 +7,78 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="app">
-    <header class="app__header">
-      <div class="nav">
-        <button id="prevBtn" class="btn btn--icon" aria-label="Previous month">&#8249;</button>
-        <h1 id="monthLabel" class="month-label" aria-live="polite">Month Year</h1>
-        <button id="nextBtn" class="btn btn--icon" aria-label="Next month">&#8250;</button>
-      </div>
-      <div class="actions">
-        <button id="todayBtn" class="btn">Today</button>
-        <button id="addBtn" class="btn btn--primary">+ Add event</button>
-      </div>
-    </header>
-
-    <div class="weekdays" aria-hidden="true">
-      <div><span class="weekday-full">Sunday</span><span class="weekday-short">Sun</span></div>
-      <div><span class="weekday-full">Monday</span><span class="weekday-short">Mon</span></div>
-      <div><span class="weekday-full">Tuesday</span><span class="weekday-short">Tue</span></div>
-      <div><span class="weekday-full">Wednesday</span><span class="weekday-short">Wed</span></div>
-      <div><span class="weekday-full">Thursday</span><span class="weekday-short">Thu</span></div>
-      <div><span class="weekday-full">Friday</span><span class="weekday-short">Fri</span></div>
-      <div><span class="weekday-full">Saturday</span><span class="weekday-short">Sat</span></div>
+  <!-- Top toolbar -->
+  <header class="topbar">
+    <div class="topbar__group">
+      <button id="menuBtn" class="icon-btn" aria-label="Main menu">&#9776;</button>
+      <span class="logo"><span class="logo__mark">31</span> Calendar</span>
     </div>
+    <div class="topbar__group topbar__center">
+      <button id="todayBtn" class="pill">Today</button>
+      <button id="prevBtn" class="icon-btn" aria-label="Previous month">&#8249;</button>
+      <button id="nextBtn" class="icon-btn" aria-label="Next month">&#8250;</button>
+      <h1 id="monthLabel" class="month-label" aria-live="polite">Month Year</h1>
+    </div>
+    <div class="topbar__group topbar__right">
+      <button class="icon-btn" aria-label="Search">&#128269;</button>
+      <button class="icon-btn" aria-label="Support">&#9432;</button>
+      <button class="icon-btn" aria-label="Settings">&#9881;</button>
+      <div class="dropdown">
+        <button id="viewBtn" class="view-dd" aria-haspopup="true" aria-expanded="false">
+          <span id="viewLabel">Month</span> <span class="caret">&#9662;</span>
+        </button>
+        <div id="viewMenu" class="menu" hidden>
+          <button class="menu__item" data-view="Day"><span>Day</span><kbd>D</kbd></button>
+          <button class="menu__item" data-view="Week"><span>Week</span><kbd>W</kbd></button>
+          <button class="menu__item is-active" data-view="Month" aria-current="true"><span>Month</span><kbd>M</kbd></button>
+          <button class="menu__item" data-view="Year"><span>Year</span><kbd>Y</kbd></button>
+          <button class="menu__item" data-view="Schedule"><span>Schedule</span><kbd>A</kbd></button>
+          <button class="menu__item" data-view="4 days"><span>4 days</span><kbd>X</kbd></button>
+          <div class="menu__sep"></div>
+          <label class="menu__check"><input type="checkbox" id="chkWeekends" checked /> Show weekends</label>
+          <label class="menu__check"><input type="checkbox" id="chkDeclined" checked /> Show declined events</label>
+          <label class="menu__check"><input type="checkbox" id="chkCompleted" checked /> Show completed tasks</label>
+        </div>
+      </div>
+    </div>
+  </header>
 
-    <div id="grid" class="grid" role="grid" aria-label="Calendar"></div>
-  </main>
+  <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <button id="addBtn" class="create-btn"><span class="create-btn__plus">+</span> Create</button>
+
+      <section class="mini">
+        <div class="mini__head">
+          <span id="miniLabel" class="mini__label">Month Year</span>
+          <div class="mini__nav">
+            <button id="miniPrev" class="icon-btn icon-btn--sm" aria-label="Previous month">&#8249;</button>
+            <button id="miniNext" class="icon-btn icon-btn--sm" aria-label="Next month">&#8250;</button>
+          </div>
+        </div>
+        <div id="miniGrid" class="mini__grid"></div>
+      </section>
+
+      <section class="mycal">
+        <h2 class="mycal__title">My calendars</h2>
+        <label class="mycal__item"><input type="checkbox" checked /> <span class="swatch swatch--blue"></span> Events</label>
+        <label class="mycal__item"><input type="checkbox" checked /> <span class="swatch swatch--green"></span> Birthdays</label>
+        <label class="mycal__item"><input type="checkbox" checked /> <span class="swatch swatch--orange"></span> Family</label>
+        <label class="mycal__item"><input type="checkbox" checked /> <span class="swatch swatch--purple"></span> Tasks</label>
+      </section>
+    </aside>
+
+    <!-- Main calendar -->
+    <main class="content">
+      <div class="weekdays" aria-hidden="true">
+        <div>SUN</div><div>MON</div><div>TUE</div><div>WED</div>
+        <div>THU</div><div>FRI</div><div>SAT</div>
+      </div>
+      <div id="grid" class="grid" role="list" aria-label="Calendar days"></div>
+    </main>
+  </div>
 
   <!-- Add / edit event modal -->
   <div id="modal" class="modal" hidden>
@@ -39,7 +86,7 @@
     <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal__head">
         <h2 id="modalTitle">Add event</h2>
-        <button class="btn btn--icon" data-close aria-label="Close">&times;</button>
+        <button class="icon-btn" data-close aria-label="Close">&times;</button>
       </div>
 
       <form id="eventForm" novalidate>
