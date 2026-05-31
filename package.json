@@ -1,0 +1,16 @@
+{
+  "name": "calendar-app-demo",
+  "version": "1.0.0",
+  "description": "A simple month-view calendar with localStorage persistence — vanilla HTML/CSS/JS, no build step.",
+  "private": true,
+  "scripts": {
+    "start": "npx serve .",
+    "serve": "npx serve ."
+  },
+  "keywords": [
+    "calendar",
+    "vanilla-js",
+    "localstorage"
+  ],
+  "license": "MIT"
+}

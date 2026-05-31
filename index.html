@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendar</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="app__header">
+      <div class="nav">
+        <button id="prevBtn" class="btn btn--icon" aria-label="Previous month">&#8249;</button>
+        <h1 id="monthLabel" class="month-label" aria-live="polite">Month Year</h1>
+        <button id="nextBtn" class="btn btn--icon" aria-label="Next month">&#8250;</button>
+      </div>
+      <div class="actions">
+        <button id="todayBtn" class="btn">Today</button>
+        <button id="addBtn" class="btn btn--primary">+ Add event</button>
+      </div>
+    </header>
+
+    <div class="weekdays" aria-hidden="true">
+      <div><span class="weekday-full">Sunday</span><span class="weekday-short">Sun</span></div>
+      <div><span class="weekday-full">Monday</span><span class="weekday-short">Mon</span></div>
+      <div><span class="weekday-full">Tuesday</span><span class="weekday-short">Tue</span></div>
+      <div><span class="weekday-full">Wednesday</span><span class="weekday-short">Wed</span></div>
+      <div><span class="weekday-full">Thursday</span><span class="weekday-short">Thu</span></div>
+      <div><span class="weekday-full">Friday</span><span class="weekday-short">Fri</span></div>
+      <div><span class="weekday-full">Saturday</span><span class="weekday-short">Sat</span></div>
+    </div>
+
+    <div id="grid" class="grid" role="grid" aria-label="Calendar"></div>
+  </main>
+
+  <!-- Add / edit event modal -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal__head">
+        <h2 id="modalTitle">Add event</h2>
+        <button class="btn btn--icon" data-close aria-label="Close">&times;</button>
+      </div>
+
+      <form id="eventForm" novalidate>
+        <input type="hidden" id="eventId" />
+
+        <label class="field">
+          <span>Title <span class="req">*</span></span>
+          <input type="text" id="title" maxlength="100" autocomplete="off" />
+          <small class="error" data-error-for="title"></small>
+        </label>
+
+        <label class="field">
+          <span>Date <span class="req">*</span></span>
+          <input type="date" id="date" />
+          <small class="error" data-error-for="date"></small>
+        </label>
+
+        <label class="field">
+          <span>Time</span>
+          <input type="time" id="time" />
+          <small class="error" data-error-for="time"></small>
+        </label>
+
+        <label class="field">
+          <span>Notes</span>
+          <textarea id="notes" rows="3" maxlength="500"></textarea>
+        </label>
+
+        <div class="modal__foot">
+          <button type="button" id="deleteBtn" class="btn btn--danger" hidden>Delete</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn" data-close>Cancel</button>
+          <button type="submit" class="btn btn--primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
