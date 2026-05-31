@@ -1,0 +1,7 @@
+# Netlify configuration for the Calendar app.
+# This is a static site (plain HTML/CSS/JS) with no build step,
+# so we publish the project root as-is.
+
+[build]
+  publish = "."
+  command = ""
