@@ -22,6 +22,12 @@ Open `index.html` in a browser to run.
 - [x] **8. Responsive UI** — grid + modal adapt to mobile widths.
   - AC: usable at ~360px wide; no horizontal overflow; modal readable on mobile.
 - [x] **9. Review section** — summarize changes below.
+- [x] **10. Project scaffolding** — add `README.md`, `.gitignore`, `package.json`.
+  - AC: README documents features & how to run; `npm start` serves locally; git ignores `node_modules`/editor cruft.
+- [x] **11. Git repository** — `git init`, initial commit on `main`.
+  - AC: all project files committed; clean working tree.
+- [x] **12. Publish to GitHub** — create public repo and push `main`.
+  - AC: repo live at a public URL with `main` tracking `origin/main`.
 
 ## Review
 
@@ -56,3 +62,18 @@ so titles/notes cannot inject markup.
 To verify: open `index.html`, add an event, reload (it persists), edit it, delete it,
 navigate months across a year boundary, submit an empty form (error shown), and resize
 to a narrow width (layout adapts). Console should be error-free.
+
+### Update — project scaffolding & publishing
+
+After the app was working, the project was rounded out and published:
+
+- **Scaffolding**: added `README.md` (features, run instructions, data model),
+  `.gitignore` (node_modules, logs, editor/OS files), and `package.json` (a `start`
+  script running `npx serve .` — no dependencies installed into the project).
+- **Git**: initialized a repo and committed all files to `main`.
+- **GitHub**: installed GitHub CLI, authenticated as `IbkWilliams1`, and created a
+  public repo. The initial push was rejected by GitHub's email-privacy protection
+  (commit used a real `@gmail.com` address), so the commit was re-authored with the
+  GitHub noreply email and pushed successfully.
+  - Live at: https://github.com/IbkWilliams1/calendar-app-demo
+  - `main` tracks `origin/main`; the repo's local git identity uses the noreply email.
