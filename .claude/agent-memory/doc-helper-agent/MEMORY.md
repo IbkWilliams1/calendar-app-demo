@@ -1,0 +1,1 @@
+- [Calendar App Tech Stack & Features](project-calendar-app-tech-stack.md) — verified tech stack, run commands, and full feature list for calendar-app-demo (scanned 2026-05-31)

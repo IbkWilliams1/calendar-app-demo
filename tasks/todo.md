@@ -63,6 +63,34 @@ To verify: open `index.html`, add an event, reload (it persists), edit it, delet
 navigate months across a year boundary, submit an empty form (error shown), and resize
 to a narrow width (layout adapts). Console should be error-free.
 
+### Update — README rewrite plan
+
+## README Rewrite — Plan
+
+- [x] **A. Scan codebase** — read index.html, app.js, styles.css, package.json to confirm features and tech stack.
+- [x] **B. Rewrite README.md** — replace current README with a beginner-friendly version containing:
+  1. Title + one-line description
+  2. Features (only what the code supports)
+  3. Prerequisites (Node.js optional; plain browser works)
+  4. Setup / Installation (two options: open file directly vs. npm start)
+  5. Example Usage (add an event walkthrough)
+  6. Project Structure (short table of key files)
+- [x] **C. Update todo.md** — mark items done, add review section for this task.
+
+### Update — README rewrite (completed 2026-05-31)
+
+Scanned `index.html`, `app.js`, `styles.css`, and `package.json`. Rewrote `README.md` with:
+
+- **Title + one-line description** reworded for clarity.
+- **Features** section expanded to cover sidebar mini calendar, show/hide weekends toggle, hamburger sidebar toggle, view-switcher dropdown (with toast behavior), chip styling differences for timed vs. untimed events, and corrupt-data resilience — all verified directly in `app.js`/`index.html`.
+- **Prerequisites table** distinguishing browser (required) from Node.js (optional).
+- **Setup / Installation** with two numbered paths: open-file-directly and `npm start`, with a plain-English note explaining what `npx` does.
+- **Example Usage** walkthrough covering create, save, reload, edit, and delete.
+- **Project Structure** fenced directory tree (kept from prior README, lightly updated).
+- **Data Model** and **Notes** sections preserved accurately from the prior README.
+
+No source files (`app.js`, `index.html`, `styles.css`) were changed — documentation only.
+
 ### Update — project scaffolding & publishing
 
 After the app was working, the project was rounded out and published:
